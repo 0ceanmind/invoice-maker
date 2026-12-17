@@ -317,7 +317,7 @@
           if (b.boldLabel && i > 0 && i < 60) return `<li><b>${esc(s.slice(0, i + 1))}</b>${esc(s.slice(i + 1))}</li>`;
           return `<li>${esc(s)}</li>`;
         }).join('');
-        return `<div class="b-list tone-${esc(b.tone || 'ink')}">${b.title ? `<h3 class="b-title">${esc(b.title)}</h3>` : ''}<ul>${li}</ul></div>`;
+        return `<div class="b-list tone-${esc(b.tone || 'ink')}${b.cols === '2' && b.width !== 'half' ? ' cols-2' : ''}">${b.title ? `<h3 class="b-title">${esc(b.title)}</h3>` : ''}<ul>${li}</ul></div>`;
       }
 
       case 'note':
@@ -681,6 +681,7 @@
             ${fSeg('Color', 'd', p('tone'), [['ink', 'Black'], ['accent', 'Red']])}
             ${width}
           </div>
+          ${b.width !== 'half' ? fSeg('Columns', 'd', p('cols'), [['1', 'One'], ['2', 'Two (saves space)']]) : ''}
           ${fCheck('Make the text before “:” bold', 'd', p('boldLabel'))}`;
 
       case 'note':

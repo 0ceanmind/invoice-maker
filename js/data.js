@@ -141,7 +141,7 @@
     list: {
       name: 'Bullet list',
       hint: 'A heading with bullet points, e.g. scope or phases',
-      make: (L) => ({ title: L.listTitle, items: '', tone: 'ink', boldLabel: false, width: 'half' })
+      make: (L) => ({ title: L.listTitle, items: '', tone: 'ink', boldLabel: false, width: 'half', cols: '1' })
     },
     note: {
       name: 'Text / note',

@@ -189,6 +189,7 @@
   background: currentColor;
 }
 .b-list li b { font-weight: 700; }
+.b-list.cols-2 ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5pt 0.35in; }
 .tone-accent, .tone-accent .b-title { color: var(--accent); }
 
 /* Text / note */
@@ -267,7 +268,12 @@
 }
 
 /* Compact spacing: tighter rhythm so a fuller invoice stays on one page */
+.sheet.is-compact { line-height: 1.32; }
 .sheet.is-compact .doc-logo { height: 0.8in; }
+.sheet.is-compact .doc-meta { row-gap: 3pt; }
+.sheet.is-compact .issuer { gap: 0; }
+.sheet.is-compact .terms-pay td { padding-block: 3.5pt; }
+.sheet.is-compact .terms-total { padding-block: 4pt; }
 .sheet.is-compact .issuer { margin-top: 8pt; }
 .sheet.is-compact .title-row { margin-top: 0.16in; }
 .sheet.is-compact .client-bar { min-height: 0.72in; padding-block: 9pt; }
