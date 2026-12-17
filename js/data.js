@@ -32,7 +32,16 @@
       listTitle: 'Scope of work',
       fieldsTitle: 'Details',
       heading: 'Project title',
-      page: 'Page'
+      page: 'Page',
+      termsTotal: 'Total project value',
+      termsTotalNote: 'Includes all services listed in the quotation.',
+      termsPay: 'Payment schedule',
+      termsPay1: 'Advance payment when work starts',
+      termsPay2: 'On final delivery of the project',
+      termsTime: 'Delivery timeline',
+      termsStart: 'Work starts',
+      termsEnd: 'Final delivery',
+      termsTimeNote: 'Work starts as soon as the designs and brand identity are received from the company. If they arrive late, the delivery date moves by the same amount of time.'
     },
     ar: {
       docTitle: 'فاتورة عمل',
@@ -62,7 +71,16 @@
       listTitle: 'نطاق العمل',
       fieldsTitle: 'تفاصيل',
       heading: 'عنوان المشروع',
-      page: 'صفحة'
+      page: 'صفحة',
+      termsTotal: 'إجمالي قيمة المشروع',
+      termsTotalNote: 'شاملة جميع الخدمات المذكورة في عرض السعر.',
+      termsPay: 'آلية الدفع',
+      termsPay1: 'دفعة مقدمة عند بدء العمل',
+      termsPay2: 'عند التسليم النهائي للمشروع',
+      termsTime: 'الجدول الزمني للتنفيذ',
+      termsStart: 'بدء العمل',
+      termsEnd: 'التسليم النهائي',
+      termsTimeNote: 'يبدأ العمل مباشرة بعد استلام التصاميم والهوية البصرية من الشركة. في حال تأخر استلام التصاميم، يُمدد موعد التسليم بما يتناسب مع مدة التأخير.'
     }
   };
 
@@ -102,6 +120,22 @@
         totalLabel: L.grandTotal,
         longCurrency: false,
         note: ''
+      })
+    },
+    terms: {
+      name: 'Project terms',
+      hint: 'Total value, payment plan and delivery timeline',
+      make: (L) => ({
+        showTotal: true,
+        totalTitle: L.termsTotal,
+        totalNote: L.termsTotalNote,
+        amount: '',
+        payTitle: L.termsPay,
+        installments: [{ pct: 50, label: L.termsPay1 }, { pct: 50, label: L.termsPay2 }],
+        timeTitle: L.termsTime,
+        milestones: [{ label: L.termsStart, date: '' }, { label: L.termsEnd, date: '' }],
+        timeNote: L.termsTimeNote,
+        longCurrency: true
       })
     },
     list: {

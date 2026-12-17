@@ -285,3 +285,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Project terms: payment rows (percent, when, remove) */
+.rep-pay { grid-template-columns: 72px 1fr auto; align-items: end; }
+.hint.warn { color: #b42318; font-size: 11.5px; }

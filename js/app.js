@@ -175,6 +175,12 @@
     return out;
   }
 
+  // Project value for a terms block: its own amount, or the sum of the items tables.
+  function termsAmount(b) {
+    if (b.amount !== '' && b.amount != null) return num(b.amount);
+    return doc.blocks.filter((x) => x.type === 'items').reduce((a, x) => a + totals(x).total, 0);
+  }
+
   /* ---------------------------------------------------------------- document */
   function renderSheet() {
     const sheet = $('#sheet');
@@ -182,6 +188,7 @@
     const size = PAGE_SIZES[doc.pageSize] || PAGE_SIZES.letter;
     sheet.setAttribute('dir', doc.lang === 'ar' ? 'rtl' : 'ltr');
     sheet.setAttribute('lang', doc.lang);
+    sheet.classList.toggle('is-compact', doc.density === 'compact');
     sheet.style.setProperty('--page-w', size.w);
     sheet.style.setProperty('--page-h', size.h);
 
@@ -270,6 +277,37 @@
             <tfoot>${sumRows}${grand}${dep}</tfoot>
           </table>
           ${b.note ? `<p class="items-note">${esc(b.note)}</p>` : ''}`;
+      }
+
+      case 'terms': {
+        const total = termsAmount(b);
+        const cash = (n) => money(n, b.longCurrency);
+        const pct = useArabicDigits() ? '٪' : '%';
+        const head = b.showTotal ? `
+          <p class="terms-total"><b>${esc(b.totalTitle)}${b.totalTitle ? ':' : ''}</b> <b class="num">${esc(cash(total))}</b>${b.totalNote ? `<span class="sep">|</span><span class="muted">${esc(b.totalNote)}</span>` : ''}</p>` : '';
+        const pays = (b.installments || []).filter((r) => r.label || num(r.pct));
+        const pay = pays.length ? `
+          <section class="terms-panel">
+            ${b.payTitle ? `<h3 class="b-title">${esc(b.payTitle)}</h3>` : ''}
+            <table class="terms-pay">${pays.map((r) => `
+              <tr>
+                <td class="t-pct num">${esc(digits(String(num(r.pct))))}${pct}</td>
+                <td class="t-label">${esc(r.label)}</td>
+                <td class="t-amt num">${esc(cash(total * num(r.pct) / 100))}</td>
+              </tr>`).join('')}
+            </table>
+          </section>` : '';
+        const steps = (b.milestones || []).filter((r) => r.label || r.date);
+        const time = steps.length ? `
+          <section class="terms-panel">
+            ${b.timeTitle ? `<h3 class="b-title">${esc(b.timeTitle)}</h3>` : ''}
+            <ol class="terms-time" style="--n:${steps.length}">${steps.map((r) => `
+              <li><span class="dot"></span><span class="t-label">${esc(r.label)}</span><span class="t-date num">${r.date ? esc(fmtDate(r.date)) : '—'}</span></li>`).join('')}
+            </ol>
+          </section>` : '';
+        const grid = pay || time ? `<div class="terms-grid${pay && time ? '' : ' one'}">${pay}${time}</div>` : '';
+        const note = b.timeNote ? `<p class="terms-note">${esc(b.timeNote)}</p>` : '';
+        return `<div class="b-terms">${head}${grid}${note}</div>`;
       }
 
       case 'list': {
@@ -463,6 +501,7 @@
         ${fSelect('Page size', 'd', 'pageSize', Object.entries(PAGE_SIZES).map(([k, v]) => [k, v.label]), { rerender: true })}
         ${fSelect('Numbers', 'd', 'digits', [['auto', 'Automatic'], ['latin', '0123 (Latin)'], ['arabic', '٠١٢٣ (Arabic)']])}
       </div>
+      ${fSelect('Spacing', 'd', 'density', [['normal', 'Normal'], ['compact', 'Compact (fits more on one page)']])}
       ${fSelect('Decimals in amounts', 'd', 'decimals', [['auto', 'Only when needed (30 · 12.5)'], ['3', 'Always 3 (30.000 · 12.500)']])}
       <div class="checks">
         ${fCheck('Show logo', 'd', 'showLogo')}
@@ -507,6 +546,7 @@
     switch (b.type) {
       case 'heading': return s(b.text) || 'Empty title';
       case 'items': { const t = totals(b); return `${b.rows.length} row${b.rows.length === 1 ? '' : 's'} · ${money(t.total)}`; }
+      case 'terms': return [money(termsAmount(b)), `${(b.installments || []).length} payment(s)`, (b.milestones || []).filter((r) => r.date).map((r) => fmtDate(r.date)).join(' → ')].filter(Boolean).join(' · ');
       case 'list': return s(b.title) || s(b.items).slice(0, 60) || 'Empty list';
       case 'note': return s(b.text) || 'Empty text';
       case 'fields': return s(b.title) || `${b.rows.length} field(s)`;
@@ -597,6 +637,41 @@
               : `<input type="text" dir="auto" aria-label="Price heading" ${bind('d', p('head.price'))} value="${esc(b.head.price)}">`}
             </div>
           </div>`;
+      }
+
+      case 'terms': {
+        const pctSum = (b.installments || []).reduce((a, r) => a + num(r.pct), 0);
+        const auto = doc.blocks.filter((x) => x.type === 'items').reduce((a, x) => a + totals(x).total, 0);
+        return `
+          ${fCheck('Show the total project value', 'd', p('showTotal'), { rerender: true })}
+          ${b.showTotal ? `<div class="grid2">
+              ${fText('Heading', 'd', p('totalTitle'))}
+              ${fNum('Amount', 'd', p('amount'), { min: 0, placeholder: `${Math.round(auto * 1000) / 1000} (from the table)`, hint: 'Leave empty to use the items table total.' })}
+            </div>
+            ${fText('Line under the total', 'd', p('totalNote'))}` : ''}
+          ${fText('Payment heading', 'd', p('payTitle'))}
+          <div class="rep">
+            ${b.installments.map((r, ri) => `
+              <div class="rep-row rep-pay">
+                <label>%<input type="number" step="any" inputmode="decimal" dir="ltr" data-num="1" ${bind('d', p(`installments.${ri}.pct`))} value="${esc(r.pct)}"></label>
+                <label>When<input type="text" dir="auto" placeholder="e.g. On delivery" ${bind('d', p(`installments.${ri}.label`))} value="${esc(r.label)}"></label>
+                <button class="icon-btn danger" type="button" data-action="row-del" data-path="${p('installments')}" data-i="${ri}" aria-label="Remove payment">${icon('x')}</button>
+              </div>`).join('')}
+            <button class="btn btn-sm" type="button" data-action="row-add" data-path="${p('installments')}" data-kind="pay">${icon('plus')} Add payment</button>
+            ${Math.abs(pctSum - 100) > 0.001 && b.installments.length ? `<span class="hint warn">Payments add up to ${fmtNumber(pctSum)}%, not 100%.</span>` : ''}
+          </div>
+          ${fText('Timeline heading', 'd', p('timeTitle'))}
+          <div class="rep">
+            ${b.milestones.map((r, ri) => `
+              <div class="rep-row rep-kv">
+                <input type="text" dir="auto" aria-label="Step" placeholder="Step, e.g. Final delivery" ${bind('d', p(`milestones.${ri}.label`))} value="${esc(r.label)}">
+                <input type="date" dir="ltr" aria-label="Date" ${bind('d', p(`milestones.${ri}.date`))} value="${esc(r.date)}">
+                <button class="icon-btn danger" type="button" data-action="row-del" data-path="${p('milestones')}" data-i="${ri}" aria-label="Remove step">${icon('x')}</button>
+              </div>`).join('')}
+            <button class="btn btn-sm" type="button" data-action="row-add" data-path="${p('milestones')}" data-kind="milestone">${icon('plus')} Add step</button>
+          </div>
+          ${fArea('Conditions (small text at the bottom)', 'd', p('timeNote'), { rows: 3 })}
+          ${fCheck('Write currency in full (e.g. ريال عماني)', 'd', p('longCurrency'))}`;
       }
 
       case 'list':
@@ -751,7 +826,8 @@
     const swap = (v) => (typeof v === 'string' && map.has(v) ? map.get(v) : v);
     ['title', 'clientLabel'].forEach((k) => { doc[k] = swap(doc[k]); });
     doc.blocks.forEach((b) => {
-      ['text', 'title', 'totalLabel', 'taxLabel', 'closing', 'clientLabel'].forEach((k) => { if (k in b) b[k] = swap(b[k]); });
+      ['text', 'title', 'totalLabel', 'taxLabel', 'closing', 'clientLabel', 'totalTitle', 'totalNote', 'payTitle', 'timeTitle', 'timeNote'].forEach((k) => { if (k in b) b[k] = swap(b[k]); });
+      [b.installments, b.milestones].forEach((rows) => (rows || []).forEach((r) => { r.label = swap(r.label); }));
       if (b.head) Object.keys(b.head).forEach((k) => { b.head[k] = swap(b.head[k]); });
     });
   }
@@ -870,7 +946,11 @@
       }
       case 'row-add': {
         const arr = getPath(doc, btn.getAttribute('data-path'));
-        arr.push(btn.getAttribute('data-kind') === 'kv' ? { label: '', value: '' } : { desc: '', details: '', qty: 1, price: 0 });
+        const kind = btn.getAttribute('data-kind');
+        arr.push(kind === 'kv' ? { label: '', value: '' }
+          : kind === 'pay' ? { pct: 0, label: '' }
+            : kind === 'milestone' ? { label: '', date: '' }
+              : { desc: '', details: '', qty: 1, price: 0 });
         changed({ editor: true, now: true });
         break;
       }

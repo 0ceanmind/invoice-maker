@@ -198,6 +198,86 @@
 .b-note.tone-muted { color: var(--grey-text); font-size: 8.5pt; }
 .b-note.tone-large { font-size: 13pt; font-weight: 700; }
 
+/* Project terms: total value, payment schedule, timeline */
+.b-terms { display: flex; flex-direction: column; gap: 9pt; }
+.sheet .terms-total {
+  padding: 5pt 0;
+  border-top: 1.5pt solid var(--ink);
+  border-bottom: 1pt solid var(--grey-rule);
+  font-size: 10pt;
+}
+.terms-total b { font-weight: 700; }
+.terms-total .sep { color: var(--grey-rule); margin-inline: 5pt; }
+.terms-total .muted { color: var(--grey-text); font-size: 9pt; }
+.terms-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0.3in; align-items: start; }
+.terms-grid.one { grid-template-columns: 1fr; }
+.terms-pay { width: 100%; border-collapse: collapse; }
+.terms-pay td {
+  background: var(--grey-row);
+  padding: 4.5pt 8pt;
+  font-size: 9.5pt;
+  vertical-align: middle;
+  border-top: 1.5pt solid var(--paper);
+}
+.terms-pay tr:first-child td { border-top: 0; }
+.terms-pay .t-pct {
+  width: 1%;
+  white-space: nowrap;
+  background: var(--grey-head);
+  color: var(--paper);
+  font-weight: 700;
+  text-align: center;
+}
+.terms-pay .t-amt { width: 1%; white-space: nowrap; text-align: end; font-weight: 700; }
+.terms-time {
+  list-style: none;
+  margin: 0;
+  padding: 3pt 0 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), 1fr);
+}
+.terms-time::before {
+  content: '';
+  position: absolute;
+  top: calc(3pt + 4pt);
+  inset-inline: calc(50% / var(--n, 2));
+  border-top: 1.5pt solid var(--ink);
+}
+.terms-time li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1pt; }
+.terms-time .dot {
+  width: 9pt;
+  height: 9pt;
+  margin-top: -0.75pt;
+  margin-bottom: 4pt;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2pt solid var(--ink);
+  position: relative;
+}
+.terms-time li:last-child .dot { background: var(--ink); }
+.terms-time .t-label { font-size: 8.5pt; color: var(--grey-text); }
+.terms-time .t-date { font-size: 10pt; font-weight: 700; }
+.sheet .terms-note {
+  font-size: 8.5pt;
+  color: var(--grey-text);
+  padding-inline-start: 8pt;
+  border-inline-start: 2pt solid var(--grey-head);
+  white-space: pre-line;
+}
+
+/* Compact spacing: tighter rhythm so a fuller invoice stays on one page */
+.sheet.is-compact .doc-logo { height: 0.8in; }
+.sheet.is-compact .issuer { margin-top: 8pt; }
+.sheet.is-compact .title-row { margin-top: 0.16in; }
+.sheet.is-compact .client-bar { min-height: 0.72in; padding-block: 9pt; }
+.sheet.is-compact .doc-body { margin-top: 0.2in; gap: 9pt 0.35in; }
+.sheet.is-compact .items th { padding-block: 4pt; }
+.sheet.is-compact .items td { padding-block: 4pt; }
+.sheet.is-compact .items tr.grand td { padding-block: 5.5pt; }
+.sheet.is-compact .b-heading.s-lg { font-size: 16pt; }
+.sheet.is-compact .b-terms { gap: 7pt; }
+
 /* Key / value lists (custom fields and payment) */
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4pt 12pt; align-items: baseline; }
 .kv dt { font-size: 7pt; }
