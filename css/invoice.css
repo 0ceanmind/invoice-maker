@@ -284,6 +284,9 @@
     box-shadow: none;
     transform: none !important;
   }
+  .print-frame { width: 100%; border-collapse: collapse; border-spacing: 0; }
+  .print-frame > * > tr > td { padding: 0; vertical-align: top; }
+  .print-frame .print-space { height: 0.45in; }
   .page-guide { display: none !important; }
   .sheet .b-spacer { background: none; }
 }

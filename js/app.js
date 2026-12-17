@@ -667,7 +667,7 @@
     renderEditor();
     renderSheet();
     const size = PAGE_SIZES[doc.pageSize] || PAGE_SIZES.letter;
-    $('#page-rule').textContent = `@page { size: ${doc.pageSize === 'a4' ? 'A4' : 'letter'}; margin: 0.45in 0; }`;
+    $('#page-rule').textContent = `@page { size: ${doc.pageSize === 'a4' ? 'A4' : 'letter'}; margin: 0; }`;
     document.documentElement.style.setProperty('--print-page-h', size.h);
   }
 
@@ -1162,8 +1162,12 @@
     sheet.style.minHeight = '';
     $$('.page-guide', sheet).forEach((g) => g.remove());
     $$('.is-active', sheet).forEach((g) => g.classList.remove('is-active'));
-    root.innerHTML = '';
-    root.appendChild(sheet);
+    // The page itself has no margin, so the browser has no room to print its own
+    // date, title, address and page number. The top and bottom white space comes from
+    // this table's header and footer rows instead, which repeat on every printed page.
+    root.innerHTML = '<table class="print-frame"><thead><tr><td><div class="print-space"></div></td></tr></thead>'
+      + '<tfoot><tr><td><div class="print-space"></div></td></tr></tfoot><tbody><tr><td></td></tr></tbody></table>';
+    $('tbody td', root).appendChild(sheet);
   }
   function cleanupPrint() { const r = $('.print-root'); if (r) r.remove(); }
   function printNow() {

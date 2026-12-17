@@ -27,7 +27,7 @@ It runs entirely in the browser. There is no install, no account and no server.
    | Space, Divider, Page break | Layout helpers |
 
    Blocks can be **half width** so two sit side by side. Reorder them with the arrows or by dragging the dotted handle. Click anything on the page preview to jump to its settings.
-4. Click **Print / Save PDF** (or press Ctrl/⌘ + P) and choose **Save as PDF**. In the print dialog, keep *Margins: Default* and turn on *Background graphics* if your browser shows that option.
+4. Click **Print / Save PDF** (or press Ctrl/⌘ + P) and choose **Save as PDF**. In the print dialog, keep *Margins: Default* and turn on *Background graphics* if your browser shows that option. The page has no browser margin, so the date, page title, web address and page number that browsers normally add are left off. If they still show up (Firefox, or *Margins* set to something other than Default), untick *Headers and footers* in *More settings*.
 
 Everything saves automatically in your browser. **My invoices** lists every invoice, with search, export and delete. Use **Back up all** now and then, because clearing browser data also clears saved invoices. **Restore / import** brings a backup back.
 
